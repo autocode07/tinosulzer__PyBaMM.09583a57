@@ -36,8 +36,6 @@ class BinaryOperator(pybamm.Symbol):
                 type(left), type(right)
             )
         )
-        if isinstance(left, numbers.Number):
-            left = pybamm.Scalar(left)
         if isinstance(right, numbers.Number):
             right = pybamm.Scalar(right)
 
