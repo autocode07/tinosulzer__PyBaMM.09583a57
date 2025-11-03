@@ -64,14 +64,12 @@ class BaseDiscretisation(object):
             The slices to take when solving (assigning chunks of y to each vector)
         """
         y_slices = {variable.id: None for variable in variables}
-        start = 0
         end = 0
         for variable in variables:
             # Add up the size of all the domains in variable.domain
             for dom in variable.domain:
-                end += self.mesh[dom].npts
+                pass
             y_slices[variable.id] = slice(start, end)
-            start = end
 
         return y_slices
 
