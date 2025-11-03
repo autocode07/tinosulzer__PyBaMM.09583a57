@@ -10,7 +10,7 @@ import numbers
 import copy
 
 
-class Symbol(anytree.NodeMixin):
+class Symbol():
     """Base node class for the expression tree
 
     Parameters
