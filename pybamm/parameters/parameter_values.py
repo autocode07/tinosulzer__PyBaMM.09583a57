@@ -9,7 +9,7 @@ import pandas as pd
 import copy
 
 
-class ParameterValues(dict):
+class ParameterValues():
     """
     The parameter values for a simulation.
 
