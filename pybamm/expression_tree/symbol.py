@@ -39,6 +39,7 @@ class Symbol(anytree.NodeMixin):
         return self._name
 
     @property
+    @property
     def id(self):
         """
         The immutable "identity" of a variable (for identifying y_slices).
@@ -47,9 +48,7 @@ class Symbol(anytree.NodeMixin):
         However, implementing __hash__ requires also implementing __eq__,
         which would then mess with loop-checking in the anytree module
         """
-        return hash(
-            (self.__class__, self.name) + tuple([child.id for child in self.children])
-        )
+        return hash((type(self), self._name, tuple(child.id for child in self.children)))
 
     def render(self):
         """print out a visual representation of the tree (this node and its
