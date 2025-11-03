@@ -136,62 +136,6 @@ class BaseDiscretisation(object):
 
         return concatenated_rhs
 
-    def process_symbol(self, symbol, domain, y_slices=None, boundary_conditions={}):
-        """Discretise operators in model equations.
-
-        Parameters
-        ----------
-        symbol : :class:`pybamm.expression_tree.symbol.Symbol` (or subclass) instance
-            Symbol to discretise
-        y_slices : dict of {Variable: slice}
-            The slices to assign to StateVectors when discretising a variable
-
-        Returns
-        -------
-        :class:`pybamm.expression_tree.symbol.Symbol` (or subclass) instance
-            Discretised symbol
-
-        """
-        if isinstance(symbol, pybamm.Gradient):
-            return self.gradient(
-                symbol.children[0], domain, y_slices, boundary_conditions
-            )
-
-        if isinstance(symbol, pybamm.Divergence):
-            return self.divergence(
-                symbol.children[0], domain, y_slices, boundary_conditions
-            )
-
-        elif isinstance(symbol, pybamm.BinaryOperator):
-            left, right = symbol.children
-            new_left = self.process_symbol(left, domain, y_slices, boundary_conditions)
-            new_right = self.process_symbol(
-                right, domain, y_slices, boundary_conditions
-            )
-            return symbol.__class__(new_left, new_right)
-
-        elif isinstance(symbol, pybamm.UnaryOperator):
-            new_child = self.process_symbol(
-                symbol.children[0], domain, y_slices, boundary_conditions
-            )
-            return symbol.__class__(new_child)
-
-        elif isinstance(symbol, pybamm.Variable):
-            assert isinstance(y_slices, dict), ValueError(
-                """y_slices should be dict, not {}""".format(type(y_slices))
-            )
-            return pybamm.StateVector(y_slices[symbol.id])
-
-        else:
-            # hack to copy the symbol but without a parent
-            # (building tree from bottom up)
-            # simply setting new_symbol.parent = None, after copying, raises a TreeError
-            parent = symbol.parent
-            symbol.parent = None
-            new_symbol = copy.copy(symbol)
-            symbol.parent = parent
-            return new_symbol
-
     def gradient(self, symbol, domain, y_slices, boundary_conditions):
         """How to discretise gradient operators.
 
