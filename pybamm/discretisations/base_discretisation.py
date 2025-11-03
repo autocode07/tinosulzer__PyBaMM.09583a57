@@ -287,7 +287,28 @@ class MatrixVectorDiscretisation(BaseDiscretisation):
         domain : list
             The domain(s) in which to compute the gradient matrix
         """
-        raise NotImplementedError
+        # Get total number of mesh points across all domains
+        total_points = 0
+        all_nodes = np.array([])
+    
+        for dom in domain:
+            mesh_nodes = self.mesh[dom].nodes
+            all_nodes = np.concatenate([all_nodes, mesh_nodes])
+            total_points += self.mesh[dom].npts
+    
+        # Create gradient matrix using finite differences
+        # The gradient matrix will be (total_points-1) x (total_points+2) to account for boundary conditions
+        # We need +2 columns for left and right boundary conditions
+        gradient_matrix = np.zeros((total_points - 1, total_points + 2))
+    
+        # Fill the gradient matrix with finite difference stencil
+        for i in range(total_points - 1):
+            # Forward difference: (u[i+1] - u[i]) / dx
+            dx = all_nodes[i + 1] - all_nodes[i]
+            gradient_matrix[i, i + 1] = -1.0 / dx  # coefficient for u[i]
+            gradient_matrix[i, i + 2] = 1.0 / dx   # coefficient for u[i+1]
+    
+        return pybamm.Matrix(gradient_matrix)
 
     def divergence(self, symbol, domain, y_slices, boundary_conditions):
         """Matrix-vector multiplication to implement the divergence operator.
